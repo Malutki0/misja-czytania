@@ -4,6 +4,10 @@ Aplikacja na Maca, która pomaga skończyć książkę w wyznaczonym czasie. Dom
 
 Jest też stoper, notatki, odznaki, statystyki i grafika z podsumowaniem roku. Książkę można dodać po numerze ISBN. Wpisujesz go ręcznie, skanujesz kamerą albo odczytujesz ze zdjęcia kodu.
 
+<img src="zrzuty/rok.png" alt="Grafika z podsumowaniem roku na przykładowych danych" width="280">
+
+Podsumowanie roku na przykładowych danych.
+
 ## Uruchomienie
 
 Potrzebny jest Mac z procesorem Apple, macOS 15 i Command Line Tools. Pełny Xcode nie jest potrzebny.
