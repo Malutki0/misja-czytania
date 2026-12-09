@@ -2,6 +2,8 @@
 
 Aplikacja na Maca, która pomaga skończyć książkę w wyznaczonym czasie. Domyślnie misja trwa 7 dni. Program dzieli pozostałe strony na dni i codziennie liczy nowy cel. Dni wolne pomija, a na weekend można ustawić większy albo mniejszy cel.
 
+Ekran „Dziś” ma diagram nawyków z książki „Atomowe nawyki” Jamesa Cleara: łańcuch kratek z ostatnich pięciu tygodni i iks za każdy dzień z misją na 100%. Po przerwie aplikacja przypomina, żeby nie opuszczać dwóch dni z rzędu. W ustawieniach wpisujesz, po czym czytasz, np. „Po kolacji”, i ta formuła stoi przy łańcuchu.
+
 Jest też stoper, notatki, odznaki, statystyki i grafika z podsumowaniem roku. Książkę można dodać po numerze ISBN. Wpisujesz go ręcznie, skanujesz kamerą albo odczytujesz ze zdjęcia kodu.
 
 <img src="zrzuty/rok.png" alt="Grafika z podsumowaniem roku na przykładowych danych" width="280">

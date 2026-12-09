@@ -110,6 +110,8 @@ struct Settings: Codable, Equatable {
     var seenBadges: [String] = []
     // opcjonalne, żeby stare dane dalej się wczytywały; brak wartości to 100
     var weekendPercent: Int?
+    // formuła piętrzenia nawyków: „Po [habitCue] czytam i odhaczam kratkę”
+    var habitCue: String?
 }
 
 struct DataFile: Codable {
@@ -455,6 +457,16 @@ final class Store: ObservableObject {
         return (n, frozen)
     }
     var streak: Int { streakInfo().count }
+
+    // Dni z misją na 100%. Każdy to „głos” na bycie czytelnikiem (Atomowe nawyki).
+    var votes: Int { Set(logs.map(\.day)).filter { dayMet($0) }.count }
+
+    // Wczoraj przerwa, dziś jeszcze nic. Zasada: nie opuszczaj dwa razy z rzędu.
+    var missedYesterday: Bool {
+        let y = Day.add(Day.today, -1)
+        guard let first = logs.map(\.day).min(), y >= first else { return false }
+        return !dayMet(y) && !isFree(y) && !dayMet(Day.today) && !isFree(Day.today) && activeBook != nil
+    }
 
     var bestStreak: Int {
         let days = Set(logs.map(\.day)).sorted()

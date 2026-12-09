@@ -250,39 +250,63 @@ struct TodayContent: View {
 
     // MARK: Tydzień
 
+    // Diagram nawyków: łańcuch kratek z ostatnich 5 tygodni, iks za dzień z misją na 100%.
     var week: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                SectionTitle(text: "Ten tydzień")
+        let weeks = (0..<5).reversed().map { Day.weekDays(of: Day.add(Day.today, -7 * $0)) }
+        let cue = store.settings.habitCue ?? ""
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                SectionTitle(text: "Nie przerwij łańcucha")
                 Spacer()
                 Text("Prawy klik na dniu: dzień wolny").font(.caption).foregroundStyle(.secondary)
             }
-            HStack(spacing: 10) {
-                ForEach(Day.weekDays(), id: \.self) { d in
-                    let pages = store.pages(on: d)
-                    let met = store.dayMet(d)
-                    let free = store.isFree(d)
-                    let future = d > Day.today
-                    VStack(spacing: 6) {
-                        Text(Day.short(d)).font(.caption.weight(.semibold)).foregroundStyle(d == Day.today ? Color.akcent : .secondary)
-                        ZStack {
-                            Circle().fill(met ? Color.sukces : free ? Color.blue.opacity(0.15) : (pages > 0 ? Color.akcent.opacity(0.18) : Color.primary.opacity(future ? 0.03 : 0.06)))
-                            if met { Image(systemName: "checkmark").font(.headline.weight(.bold)).foregroundStyle(.white) }
-                            else if free { Image(systemName: "cup.and.saucer.fill").font(.caption).foregroundStyle(.blue) }
-                            else if pages > 0 { Text("\(pages)").font(.caption.weight(.bold)).foregroundStyle(Color.akcent) }
-                        }
-                        .frame(width: 40, height: 40)
-                        .overlay(Circle().stroke(d == Day.today ? Color.akcent : .clear, lineWidth: 2))
-                        Text(Day.pretty(d, "d.MM")).font(.caption2).foregroundStyle(.secondary)
+            if store.missedYesterday {
+                Label("Wczoraj była przerwa. To nic, ale nie opuszczaj dwa razy z rzędu. Dziś wystarczy kilka stron.", systemImage: "arrow.uturn.forward")
+                    .font(.callout).foregroundStyle(Color.akcent)
+                    .padding(10).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.akcent.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+            }
+            VStack(spacing: 6) {
+                HStack(spacing: 6) {
+                    ForEach(Day.shortNames, id: \.self) { n in
+                        Text(n).font(.caption.weight(.semibold)).foregroundStyle(.secondary).frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
-                    .contextMenu { Button(free ? "Cofnij dzień wolny" : "Ustaw dzień wolny") { store.toggleFreeDay(d) } }
+                }
+                ForEach(weeks, id: \.self) { w in
+                    HStack(spacing: 6) { ForEach(w, id: \.self) { d in chainCell(d) } }
                 }
             }
-            .padding(.vertical, 14)
+            .padding(14)
             .background(Color.karta, in: RoundedRectangle(cornerRadius: 16))
+            HStack(alignment: .firstTextBaseline) {
+                Text(cue.isEmpty ? "Ustaw w Ustawieniach, po czym czytasz, np. „Po kolacji”." : "Po \(cue) czytam i od razu odhaczam kratkę.")
+                    .font(.callout).foregroundStyle(cue.isEmpty ? .secondary : .primary)
+                Spacer()
+                Text("\(store.votes) \(store.votes == 1 ? "głos" : (2...4).contains(store.votes % 10) && !(12...14).contains(store.votes % 100) ? "głosy" : "głosów") na to, że jesteś czytelnikiem")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
+    }
+
+    func chainCell(_ d: String) -> some View {
+        let pages = store.pages(on: d)
+        let met = store.dayMet(d)
+        let free = store.isFree(d)
+        let future = d > Day.today
+        return ZStack {
+            RoundedRectangle(cornerRadius: 6)
+                .fill(met ? Color.sukces : free ? Color.blue.opacity(0.15) : (pages > 0 ? Color.akcent.opacity(0.18) : Color.primary.opacity(future ? 0.02 : 0.06)))
+            if met { Image(systemName: "xmark").font(.headline.weight(.heavy)).foregroundStyle(.white) }
+            else if free { Image(systemName: "cup.and.saucer.fill").font(.caption).foregroundStyle(.blue) }
+            else if pages > 0 { Text("\(pages)").font(.caption.weight(.bold)).foregroundStyle(Color.akcent) }
+            else if !future { Text(Day.pretty(d, "d")).font(.caption2).foregroundStyle(.tertiary) }
+        }
+        .frame(maxWidth: .infinity).frame(height: 34)
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(d == Day.today ? Color.akcent : .clear, lineWidth: 2))
+        .opacity(future ? 0.5 : 1)
+        .contentShape(Rectangle())
+        .contextMenu { Button(free ? "Cofnij dzień wolny" : "Ustaw dzień wolny") { store.toggleFreeDay(d) } }
+        .help(Day.pretty(d, "d MMMM") + (pages > 0 ? ": \(pages) stron" : ""))
     }
 
     // MARK: Wyzwania i social media

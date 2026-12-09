@@ -262,7 +262,16 @@ struct SettingsContent: View {
                         Text("dwa razy większy").tag(200)
                     }
                     .fixedSize()
-                    Text("Dni wolne od misji ustawisz prawym klikiem na dniu w „Ten tydzień” albo w menu przy polu stron. Cel rozkłada się wtedy na pozostałe dni.")
+                    HStack {
+                        Text("Po czym czytasz?")
+                        TextField("np. kolacji", text: Binding(
+                            get: { store.settings.habitCue ?? "" },
+                            set: { store.settings.habitCue = $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }))
+                            .frame(maxWidth: 220)
+                    }
+                    Text("Wzór z „Atomowych nawyków”: przyczep czytanie do czegoś, co i tak robisz codziennie. Po skończonym czytaniu od razu wpisz strony.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Text("Dni wolne od misji ustawisz prawym klikiem na dniu w „Nie przerwij łańcucha” albo w menu przy polu stron. Cel rozkłada się wtedy na pozostałe dni.")
                         .font(.caption).foregroundStyle(.secondary)
                     Text("Seria ma jedno darmowe zamrożenie na tydzień: jeden opuszczony dzień nie przerywa serii.").font(.caption).foregroundStyle(.secondary)
                 }
