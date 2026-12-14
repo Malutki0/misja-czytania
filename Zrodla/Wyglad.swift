@@ -6,30 +6,63 @@ import AppKit
 enum Theme {
     static var accent = "pomarancz"
     static var sepia = false
+    static var night = false
 
+    // Druga wartość to jaśniejszy odcień na ciemne tło, żeby napisy w kolorze były czytelne.
     static let accents: [(id: String, name: String, color: Color)] = [
-        ("pomarancz", "Pomarańczowy", Color(red: 0.80, green: 0.38, blue: 0.17)),
-        ("zielony", "Zielony", Color(red: 0.20, green: 0.52, blue: 0.38)),
-        ("niebieski", "Niebieski", Color(red: 0.20, green: 0.42, blue: 0.72)),
-        ("sliwka", "Śliwkowy", Color(red: 0.52, green: 0.26, blue: 0.48)),
+        ("pomarancz", "Pomarańczowy", duo(0xCC612B, 0xE0804C)),
+        ("czerwony", "Ceglasty", duo(0xB23A34, 0xE07A70)),
+        ("roz", "Różowy", duo(0xB83B6B, 0xE07BA0)),
+        ("sliwka", "Śliwkowy", duo(0x85427A, 0xC081B6)),
+        ("fiolet", "Fioletowy", duo(0x5F4BB0, 0x9C8BE0)),
+        ("niebieski", "Niebieski", duo(0x336BB8, 0x6E9FE0)),
+        ("morski", "Morski", duo(0x1F7480, 0x4DA6B2)),
+        ("zielony", "Zielony", duo(0x338561, 0x57AB86)),
+        ("oliwka", "Oliwkowy", duo(0x6B7327, 0x9FA84E)),
+        ("miod", "Miodowy", duo(0x9A6A0C, 0xCF9A3A)),
+        ("grafit", "Grafitowy", duo(0x55606B, 0x96A2AE)),
     ]
+
+    static func duo(_ light: Int, _ dark: Int) -> Color {
+        func ns(_ h: Int) -> NSColor {
+            NSColor(srgbRed: CGFloat((h >> 16) & 255) / 255, green: CGFloat((h >> 8) & 255) / 255, blue: CGFloat(h & 255) / 255, alpha: 1)
+        }
+        return Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? ns(dark) : ns(light) })
+    }
+
+    // Wieczorem (21:00 do 6:00) tryb nocny może włączać się sam.
+    static func isNight(_ s: Settings, hour: Int = Day.cal.component(.hour, from: Date())) -> Bool {
+        s.theme == "night" || (s.autoNight == true && (hour >= 21 || hour < 6))
+    }
 
     static func apply(_ s: Settings) {
         accent = s.accent
-        sepia = s.theme == "sepia"
-        switch s.theme {
-        case "light", "sepia": NSApp.appearance = NSAppearance(named: .aqua)
-        case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
-        default: NSApp.appearance = nil
-        }
+        night = isNight(s)
+        sepia = s.theme == "sepia" && !night
+        let look: NSAppearance? = night || s.theme == "dark" ? NSAppearance(named: .darkAqua)
+            : s.theme == "light" || sepia ? NSAppearance(named: .aqua) : nil
+        if let app = NSApp, app.appearance?.name != look?.name { app.appearance = look }
     }
 }
 
 extension Color {
     static var akcent: Color { Theme.accents.first { $0.id == Theme.accent }?.color ?? Theme.accents[0].color }
-    static let sukces = Color(red: 0.22, green: 0.58, blue: 0.34)
-    static var karta: Color { Theme.sepia ? Color(red: 0.36, green: 0.27, blue: 0.16).opacity(0.07) : Color.primary.opacity(0.05) }
-    static var tlo: Color { Theme.sepia ? Color(red: 0.97, green: 0.94, blue: 0.88) : Color(nsColor: .windowBackgroundColor) }
+    static let sukces = Theme.duo(0x389457, 0x55A871)
+    static var wolny: Color { Theme.night ? Color(red: 0.62, green: 0.56, blue: 0.72) : .blue }
+    static var tekst: Color { Theme.night ? Color(red: 0.88, green: 0.78, blue: 0.65) : .primary }
+    static var karta: Color {
+        if Theme.night { return Color(red: 0.95, green: 0.75, blue: 0.52).opacity(0.07) }
+        return Theme.sepia ? Color(red: 0.36, green: 0.27, blue: 0.16).opacity(0.07) : Color.primary.opacity(0.05)
+    }
+    static var tlo: Color {
+        if Theme.night { return Color(red: 0.098, green: 0.078, blue: 0.063) }
+        return Theme.sepia ? Color(red: 0.97, green: 0.94, blue: 0.88) : Color(nsColor: .windowBackgroundColor)
+    }
+}
+
+extension View {
+    // Tło i kolor tekstu z wybranego motywu. Dla okien i arkuszy.
+    func motyw() -> some View { foregroundStyle(Color.tekst).background(Color.tlo).tint(.akcent) }
 }
 
 extension Font {
@@ -163,7 +196,7 @@ extension BookStatus {
         case .reading: return .akcent
         case .queue, .paused: return .secondary
         case .done: return .sukces
-        case .wishlist: return .blue
+        case .wishlist: return .wolny
         }
     }
 }
@@ -261,10 +294,11 @@ struct ShareCard: View {
                 stat("\(max(1, days))", days == 1 ? "dzień" : "dni")
                 stat("\(store.streak)", "dni serii")
             }
-            Text("Misja czytania").font(.serif(15)).foregroundStyle(.secondary)
+            Text("Misja Czytaj").font(.serif(15)).foregroundStyle(.secondary)
         }
         .padding(48)
         .frame(width: 540, height: 860)
+        .foregroundStyle(Color.black)
         .background(Color(red: 0.97, green: 0.94, blue: 0.88))
         .environment(\.colorScheme, .light)
     }

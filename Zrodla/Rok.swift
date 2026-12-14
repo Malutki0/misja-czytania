@@ -124,7 +124,7 @@ struct YearCard: View {
             .padding(.top, 40)
 
             Spacer(minLength: 20)
-            Text("Misja czytania").font(.serif(16)).opacity(0.6)
+            Text("Misja Czytaj").font(.serif(16)).opacity(0.6)
         }
         .foregroundStyle(ink)
         .padding(.horizontal, 48)

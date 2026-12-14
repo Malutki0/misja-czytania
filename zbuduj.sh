@@ -1,8 +1,8 @@
 #!/bin/zsh
-# Buduje Misja czytania.app (bez Xcode): swiftc, ikona, Info.plist, podpis ad-hoc.
+# Buduje Misja Czytaj.app (bez Xcode): swiftc, ikona, Info.plist, podpis ad-hoc.
 set -e
 cd "$(dirname "$0")"
-APP="build/Misja czytania.app"
+APP="build/Misja Czytaj.app"
 rm -rf build && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/tmp
 swiftc -O -parse-as-library -target arm64-apple-macos15.0 Zrodla/*.swift -o "$APP/Contents/MacOS/MisjaCzytania"
 swiftc -O narzedzia/ikona.swift -o build/tmp/ikona && build/tmp/ikona build/tmp/ikona.png
@@ -16,8 +16,8 @@ cat > "$APP/Contents/Info.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>Misja czytania</string>
-<key>CFBundleDisplayName</key><string>Misja czytania</string>
+<key>CFBundleName</key><string>Misja Czytaj</string>
+<key>CFBundleDisplayName</key><string>Misja Czytaj</string>
 <key>CFBundleIdentifier</key><string>pl.piotrbanach.misjaczytania</string>
 <key>CFBundleExecutable</key><string>MisjaCzytania</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>

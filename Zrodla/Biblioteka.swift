@@ -120,7 +120,7 @@ struct LibraryContent: View {
             Text(b.author).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             if let r = b.rating, r > 0 { Stars(rating: r, size: 10) }
             if b.status == .wishlist {
-                Text(b.price.map { "Lista życzeń · \($0)" } ?? "Lista życzeń").font(.caption2).foregroundStyle(.blue)
+                Text(b.price.map { "Lista życzeń · \($0)" } ?? "Lista życzeń").font(.caption2).foregroundStyle(Color.wolny)
             } else if b.totalPages > 0 {
                 ProgressBar(value: store.progress(b), height: 5)
                 Text(b.status == .done ? "Przeczytana" : "\(Int(store.progress(b) * 100))% · str. \(store.currentPage(b))/\(b.totalPages)")
@@ -149,6 +149,7 @@ final class DetailUI: ObservableObject {
     @Published var chapterPage = ""
     @Published var review = ""
     @Published var lessons = ["", "", ""]
+    @Published var step = ""
     @Published var loadedFor: UUID?
 }
 
@@ -170,6 +171,7 @@ struct BookDetailContent: View {
         guard ui.loadedFor != b.id else { return }
         ui.loadedFor = b.id
         ui.review = b.review ?? ""
+        ui.step = b.step ?? ""
         let l = b.lessons ?? []
         ui.lessons = (0..<3).map { $0 < l.count ? l[$0] : "" }
     }
@@ -208,7 +210,11 @@ struct BookDetailContent: View {
             if !entries.isEmpty { history(b, entries) }
             notesSection(b)
             HStack(alignment: .top, spacing: 18) {
-                reviewSection(b)
+                ratingSection(b)
+                lessonsSection(b)
+            }
+            HStack(alignment: .top, spacing: 18) {
+                stepSection(b)
                 chaptersSection(b)
             }
             detailsSection(b)
@@ -314,7 +320,7 @@ struct BookDetailContent: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Picker("", selection: $ui.noteKind) { ForEach(NoteKind.allCases, id: \.self) { Text($0.label).tag($0) } }
-                            .labelsHidden().pickerStyle(.segmented).frame(width: 240)
+                            .labelsHidden().pickerStyle(.segmented).frame(width: 240, alignment: .leading)
                         TextField("strona", text: $ui.notePage).frame(width: 70).textFieldStyle(.roundedBorder)
                         Spacer()
                         if ui.ocrBusy { ProgressView().controlSize(.small) }
@@ -351,26 +357,62 @@ struct BookDetailContent: View {
         }
     }
 
-    // MARK: Recenzja i lekcje
+    // MARK: Ocena, lekcje i krok
 
-    func reviewSection(_ b: Book) -> some View {
+    func ratingSection(_ b: Book) -> some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                SectionTitle(text: "Ocena i 3 lekcje")
+                SectionTitle(text: "Ocena")
                 Stars(rating: b.rating ?? 0, size: 20) { r in store.update(b.id) { $0.rating = r } }
-                TextEditor(text: $ui.review).frame(minHeight: 60).scrollContentBackground(.hidden)
+                TextEditor(text: $ui.review).font(.body).frame(minHeight: 84).scrollContentBackground(.hidden)
                     .padding(6).background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 8))
-                ForEach(0..<3, id: \.self) { i in
-                    TextField("Lekcja \(i + 1), którą zapamiętasz", text: $ui.lessons[i]).textFieldStyle(.roundedBorder)
-                }
-                Button("Zapisz ocenę i lekcje") {
-                    store.update(b.id) {
-                        $0.review = ui.review
-                        $0.lessons = ui.lessons.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+                    .overlay(alignment: .topLeading) {
+                        if ui.review.isEmpty {
+                            Text("Co myślisz o tej książce?").foregroundStyle(.secondary).padding(.horizontal, 11).padding(.vertical, 6).allowsHitTesting(false)
+                        }
                     }
+                saveButton("Zapisz opinię", saved: ui.review == (b.review ?? "")) { store.update(b.id) { $0.review = ui.review } }
+            }
+        }
+    }
+
+    func lessonsSection(_ b: Book) -> some View {
+        let clean = ui.lessons.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        return Card {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle(text: "3 lekcje")
+                Text("Trzy rzeczy, które chcesz zapamiętać.").font(.caption).foregroundStyle(.secondary)
+                ForEach(0..<3, id: \.self) { i in
+                    HStack(spacing: 10) {
+                        Text("\(i + 1)").font(.serif(18, .bold)).foregroundStyle(Color.akcent).frame(width: 14)
+                        TextField("Lekcja \(i + 1)", text: $ui.lessons[i], axis: .vertical).lineLimit(1...3).textFieldStyle(.roundedBorder)
+                    }
+                }
+                saveButton("Zapisz lekcje", saved: clean == (b.lessons ?? [])) { store.update(b.id) { $0.lessons = clean } }
+            }
+        }
+    }
+
+    func stepSection(_ b: Book) -> some View {
+        let clean = ui.step.trimmingCharacters(in: .whitespaces)
+        return Card {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle(text: "Jeden krok po lekturze")
+                Text("Co zmienisz dzięki tej książce? Krok będzie czekał na ekranie Dziś, aż go odhaczysz.").font(.caption).foregroundStyle(.secondary)
+                TextField("np. Po kolacji odkładam telefon do szuflady", text: $ui.step, axis: .vertical).lineLimit(1...3).textFieldStyle(.roundedBorder)
+                if !(b.step ?? "").isEmpty {
+                    Toggle("Zrobione", isOn: Binding(get: { b.stepDone ?? false }, set: { v in store.update(b.id) { $0.stepDone = v } })).toggleStyle(.checkbox)
+                }
+                saveButton("Zapisz krok", saved: clean == (b.step ?? "")) {
+                    store.update(b.id) { $0.step = clean.isEmpty ? nil : clean; $0.stepDone = nil }
                 }
             }
         }
+    }
+
+    // Przycisk jest aktywny tylko wtedy, gdy jest coś do zapisania.
+    func saveButton(_ title: String, saved: Bool, action: @escaping () -> Void) -> some View {
+        Button(title, action: action).disabled(saved)
     }
 
     // MARK: Rozdziały

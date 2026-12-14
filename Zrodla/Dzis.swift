@@ -39,6 +39,7 @@ struct TodayContent: View {
                     }
                 }
             }
+            if !store.openSteps.isEmpty { stepsCard }
             nextMissions
         }
         .padding(32)
@@ -83,7 +84,7 @@ struct TodayContent: View {
                 .padding(.horizontal, 12).padding(.vertical, 6)
                 .background((info.count > 0 ? Color.akcent : Color.secondary).opacity(0.12), in: Capsule())
                 if let f = info.frozen.first {
-                    Label("Seria uratowana zamrożeniem \(Day.pretty(f, "d.MM"))", systemImage: "snowflake").font(.caption).foregroundStyle(.blue)
+                    Label("Seria uratowana zamrożeniem \(Day.pretty(f, "d.MM"))", systemImage: "snowflake").font(.caption).foregroundStyle(Color.wolny)
                 }
             }
         }
@@ -295,9 +296,9 @@ struct TodayContent: View {
         let future = d > Day.today
         return ZStack {
             RoundedRectangle(cornerRadius: 6)
-                .fill(met ? Color.sukces : free ? Color.blue.opacity(0.15) : (pages > 0 ? Color.akcent.opacity(0.18) : Color.primary.opacity(future ? 0.02 : 0.06)))
+                .fill(met ? Color.sukces : free ? Color.wolny.opacity(0.15) : (pages > 0 ? Color.akcent.opacity(0.18) : Color.primary.opacity(future ? 0.02 : 0.06)))
             if met { Image(systemName: "xmark").font(.headline.weight(.heavy)).foregroundStyle(.white) }
-            else if free { Image(systemName: "cup.and.saucer.fill").font(.caption).foregroundStyle(.blue) }
+            else if free { Image(systemName: "cup.and.saucer.fill").font(.caption).foregroundStyle(Color.wolny) }
             else if pages > 0 { Text("\(pages)").font(.caption.weight(.bold)).foregroundStyle(Color.akcent) }
             else if !future { Text(Day.pretty(d, "d")).font(.caption2).foregroundStyle(.tertiary) }
         }
@@ -360,6 +361,26 @@ struct TodayContent: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(n.text).font(.serif(18, .regular)).italic()
                     Text("\(b.title), \(b.author)\(n.page.map { ", s. \($0)" } ?? "")").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    // MARK: Kroki z książek
+
+    var stepsCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionTitle(text: "Kroki z książek")
+                ForEach(store.openSteps) { b in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Button { store.update(b.id) { $0.stepDone = true } } label: { Image(systemName: "circle").foregroundStyle(Color.akcent) }
+                            .buttonStyle(.plain).help("Odhacz krok").accessibilityLabel("Odhacz krok")
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(b.step ?? "")
+                            Text(b.title).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
                 }
             }
         }

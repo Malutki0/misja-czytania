@@ -49,6 +49,9 @@ struct Book: Identifiable, Codable, Hashable {
     var price: String?
     var chapters: [Chapter]?
     var addedOn: String?
+    // jedna rzecz do wprowadzenia w życie po lekturze
+    var step: String?
+    var stepDone: Bool?
 }
 
 struct LogEntry: Identifiable, Codable, Hashable {
@@ -104,14 +107,15 @@ struct Settings: Codable, Equatable {
     var morningMinute = 30
     var yearGoal = 24
     var sound = true
-    var theme = "system"          // system, light, dark, sepia
-    var accent = "pomarancz"      // pomarancz, zielony, niebieski, sliwka
+    var theme = "system"          // system, light, dark, sepia, night
+    var accent = "pomarancz"      // lista w Theme.accents
     var focusShortcut = false
     var seenBadges: [String] = []
     // opcjonalne, żeby stare dane dalej się wczytywały; brak wartości to 100
     var weekendPercent: Int?
     // formuła piętrzenia nawyków: „Po [habitCue] czytam i odhaczam kratkę”
     var habitCue: String?
+    var autoNight: Bool?
 }
 
 struct DataFile: Codable {
@@ -207,7 +211,8 @@ final class Store: ObservableObject {
     @Published var sessions: [ReadingSession] = []
     @Published var social: [String: Int] = [:]
     @Published var freeDays: [String] = []
-    @Published var settings = Settings()
+    // Motyw ustawiamy od razu, jeszcze zanim widoki się przerysują.
+    @Published var settings = Settings() { didSet { Theme.apply(settings) } }
     @Published var timerStart: Date?
     @Published var timerBook: UUID?
 
@@ -230,6 +235,7 @@ final class Store: ObservableObject {
             .appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs", isDirectory: true)
         let local = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Misja czytania", isDirectory: true)
+        // Folder zachowuje dawną nazwę aplikacji, żeby istniejące dane dalej się wczytywały.
         if let custom {
             folder = custom
         } else if FileManager.default.fileExists(atPath: icloud.path) {
@@ -457,6 +463,9 @@ final class Store: ObservableObject {
         return (n, frozen)
     }
     var streak: Int { streakInfo().count }
+
+    // Książki, z których krok czeka jeszcze na zrobienie.
+    var openSteps: [Book] { books.filter { !($0.step ?? "").isEmpty && $0.stepDone != true } }
 
     // Dni z misją na 100%. Każdy to „głos” na bycie czytelnikiem (Atomowe nawyki).
     var votes: Int { Set(logs.map(\.day)).filter { dayMet($0) }.count }

@@ -224,7 +224,7 @@ struct StatsContent: View {
                     Text("Przyjemność: \(f) stron")
                 }
                 .font(.callout)
-                ProgressBar(value: s + f > 0 ? Double(s) / Double(s + f) : 0, height: 8, color: .blue)
+                ProgressBar(value: s + f > 0 ? Double(s) / Double(s + f) : 0, height: 8, color: .wolny)
                 Text("Książki do nauki oznacz tagiem „Studia” albo „Nauka”.").font(.caption).foregroundStyle(.secondary)
             }
         }

@@ -40,13 +40,15 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             List(Zakladka.allCases, id: \.self, selection: $nav.section) { s in
-                Label(s.rawValue, systemImage: s.icon).tag(s)
+                Label { Text(s.rawValue) } icon: { Image(systemName: s.icon).foregroundStyle(Color.akcent) }.tag(s)
             }
+            .scrollContentBackground(Theme.night || Theme.sepia ? .hidden : .automatic)
+            .background(Theme.night || Theme.sepia ? Color.tlo : .clear)
             .navigationSplitViewColumnWidth(min: 190, ideal: 210)
             .safeAreaInset(edge: .top) {
                 HStack(spacing: 8) {
                     Image(systemName: "book.pages.fill").foregroundStyle(Color.akcent)
-                    Text("Misja czytania").font(.serif(17, .bold))
+                    Text("Misja Czytaj").font(.serif(17, .bold))
                     Spacer()
                 }
                 .padding(.horizontal, 16).padding(.vertical, 8)
@@ -64,14 +66,16 @@ struct ContentView: View {
             }
         }
         .frame(minWidth: 960, minHeight: 640)
-        .background(Color.tlo)
-        .sheet(item: $nav.editing) { b in BookEditor(book: b) }
-        .sheet(isPresented: $nav.isbnAdd) { IsbnAddView() }
+        .motyw()
+        .sheet(item: $nav.editing) { b in BookEditor(book: b).motyw() }
+        .sheet(isPresented: $nav.isbnAdd) { IsbnAddView().motyw() }
         .disabled(store.loadError != nil)
         .overlay { if let b = store.finishedBook { VictoryView(book: b) } }
         .overlay { if let e = store.loadError { LoadErrorView(message: e) } }
         .onChange(of: nav.section) { _ in if nav.section != .biblioteka { nav.openBook = nil } }
-        .onChange(of: store.settings) { s in Theme.apply(s) }
+        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
+            if Theme.night != Theme.isNight(store.settings) { store.objectWillChange.send(); Theme.apply(store.settings) }
+        }
         .onAppear { Theme.apply(store.settings); Notifier.requestPermission(); Notifier.reschedule(store) }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             store.load(); Theme.apply(store.settings); Notifier.reschedule(store)
@@ -280,21 +284,26 @@ struct SettingsContent: View {
             Card {
                 VStack(alignment: .leading, spacing: 12) {
                     SectionTitle(text: "Wygląd")
+                    Text("Motyw").font(.callout.weight(.medium))
                     Picker("Motyw", selection: $store.settings.theme) {
                         Text("Jak system").tag("system")
                         Text("Jasny").tag("light")
+                        Text("Sepia").tag("sepia")
                         Text("Ciemny").tag("dark")
-                        Text("Sepia (papier)").tag("sepia")
+                        Text("Nocny").tag("night")
                     }
-                    .pickerStyle(.segmented).frame(maxWidth: 460)
+                    .labelsHidden().pickerStyle(.segmented).frame(maxWidth: 520, alignment: .leading)
+                    Toggle("Włączaj tryb nocny sam od 21:00 do 6:00", isOn: Binding(
+                        get: { store.settings.autoNight ?? false }, set: { store.settings.autoNight = $0 }))
+                    Text("Nocny ma ciepłe, ciemne tło i przygaszony tekst zamiast białego.").font(.caption).foregroundStyle(.secondary)
+                    Text("Kolor: \(Theme.accents.first { $0.id == store.settings.accent }?.name ?? "")").font(.callout.weight(.medium)).padding(.top, 4)
                     HStack(spacing: 12) {
-                        Text("Kolor")
                         ForEach(Theme.accents, id: \.id) { a in
                             Button { store.settings.accent = a.id } label: {
                                 Circle().fill(a.color).frame(width: 24, height: 24)
-                                    .overlay(Circle().stroke(Color.primary, lineWidth: store.settings.accent == a.id ? 2 : 0).padding(-3))
+                                    .overlay(Circle().stroke(Color.tekst, lineWidth: store.settings.accent == a.id ? 2 : 0).padding(-3))
                             }
-                            .buttonStyle(.plain).help(a.name)
+                            .buttonStyle(.plain).help(a.name).accessibilityLabel(a.name)
                         }
                     }
                 }
@@ -314,11 +323,11 @@ struct SettingsContent: View {
                     SectionTitle(text: "Kopia i eksport")
                     HStack {
                         Button("Zapisz kopię zapasową") {
-                            if let d = store.encoded() { Share.saveData(d, name: "Misja czytania kopia \(Day.today).json", type: .json) }
+                            if let d = store.encoded() { Share.saveData(d, name: "Misja Czytaj kopia \(Day.today).json", type: .json) }
                         }
                         Button("Wczytaj kopię…") { ui.importBooks = false; ui.importFile = true }
                         Button("Eksport historii do Numbers (CSV)") {
-                            Share.saveData(Data(store.csv().utf8), name: "Misja czytania historia.csv", type: .commaSeparatedText)
+                            Share.saveData(Data(store.csv().utf8), name: "Misja Czytaj historia.csv", type: .commaSeparatedText)
                         }
                     }
                     Text("Dane są w folderze „Misja czytania” na iCloud Drive. Bez iCloud zapisują się na tym Macu.").font(.caption).foregroundStyle(.secondary)
@@ -390,7 +399,7 @@ struct SettingsContent: View {
             let got = url.startAccessingSecurityScopedResource()
             defer { if got { url.stopAccessingSecurityScopedResource() } }
             if ui.importBooks { readBooks(url); return }
-            if let d = try? Data(contentsOf: url) { nav.message = store.importBackup(d) ? "Kopia wczytana." : "To nie jest kopia Misji czytania." }
+            if let d = try? Data(contentsOf: url) { nav.message = store.importBackup(d) ? "Kopia wczytana." : "To nie jest kopia Misji Czytaj." }
         }
     }
 
@@ -447,7 +456,7 @@ struct MiniView: View {
         }
         .padding(14)
         .frame(width: 300)
-        .background(Color.tlo)
+        .motyw()
     }
 }
 
@@ -488,12 +497,13 @@ struct MenuBarView: View {
                 Text("Brak aktywnej misji").font(.headline)
             }
             Divider()
-            Button("Otwórz Misję czytania") { openWindow(id: "main"); NSApp.activate(ignoringOtherApps: true) }
+            Button("Otwórz Misję Czytaj") { openWindow(id: "main"); NSApp.activate(ignoringOtherApps: true) }
             Button("Mini okienko") { openWindow(id: "mini") }
             Button("Zakończ") { NSApp.terminate(nil) }
         }
         .padding(14)
         .frame(width: 290)
+        .motyw()
     }
 }
 
@@ -514,7 +524,7 @@ struct MisjaCzytaniaApp: App {
     @StateObject private var nav = Nav()
 
     var body: some Scene {
-        Window("Misja czytania", id: "main") {
+        Window("Misja Czytaj", id: "main") {
             ContentView().environmentObject(store).environmentObject(nav).tint(.akcent)
         }
         .defaultSize(width: 1120, height: 780)

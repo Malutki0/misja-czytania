@@ -1,4 +1,4 @@
-# Misja czytania
+# Misja Czytaj
 
 Aplikacja na Maca, która pomaga skończyć książkę w wyznaczonym czasie. Domyślnie misja trwa 7 dni. Program dzieli pozostałe strony na dni i codziennie liczy nowy cel. Dni wolne pomija, a na weekend można ustawić większy albo mniejszy cel.
 
@@ -16,7 +16,7 @@ Potrzebny jest Mac z procesorem Apple, macOS 15 i Command Line Tools. Pełny Xco
 
 ```bash
 ./zbuduj.sh
-open "build/Misja czytania.app"
+open "build/Misja Czytaj.app"
 ```
 
 Skrypt podpisuje aplikację lokalnie (ad hoc). Taka wersja jest do uruchomienia na swoim Macu.
