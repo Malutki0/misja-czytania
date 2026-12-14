@@ -1,0 +1,1 @@
+/bn isbn=:isbn https://data.bn.org.pl/api/institutions/bibs.json?isbnIssn=:isbn&limit=3 200

@@ -54,3 +54,15 @@ W ustawieniach można dodać książki z pliku wyeksportowanego z Goodreads albo
 | `Aplikacja.swift` | okna, ustawienia i pasek menu |
 
 Makra `@State` nie ma, bo projekt kompiluje się samym `swiftc`. Stan widoków trzymam w klasach `ObservableObject`.
+
+## Wersja na telefon
+
+Folder `web/` to ta sama misja jako aplikacja ze strony (PWA), bez App Store. Na iPhonie: Safari, Udostępnij, „Do ekranu początkowego”. Działa bez internetu, a dane zostają na telefonie. Plik kopii ma ten sam format co `dane.json` z Maca, więc można go wczytać w obie strony.
+
+Czysty HTML, CSS i JavaScript, bez instalowania pakietów. Podgląd na komputerze:
+
+```bash
+node narzedzia/serwer.mjs
+```
+
+Czego nie ma względem Maca: widżetu, powiadomień i automatycznej synchronizacji.

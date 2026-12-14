@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https://openlibrary.org https://itunes.apple.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Misja Czytaj</title>
+<meta name="description" content="Plan czytania na każdy dzień. Dzieli książkę na dni i pokazuje łańcuch dni z czytaniem.">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Misja Czytaj">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<link rel="icon" href="ikony/ikona.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styl.css">
+</head>
+<body>
+<main id="ekran" tabindex="-1"></main>
+<nav id="karty" aria-label="Główne ekrany"></nav>
+<dialog id="arkusz" aria-labelledby="arkusz-tytul"></dialog>
+<div id="dymek" role="status"></div>
+<noscript>Misja Czytaj potrzebuje włączonego JavaScriptu.</noscript>
+<script type="module" src="aplikacja.js"></script>
+</body>
+</html>
