@@ -65,4 +65,10 @@ Czysty HTML, CSS i JavaScript, bez instalowania pakietów. Podgląd na komputerz
 node narzedzia/serwer.mjs
 ```
 
+Adres: https://malutki0.github.io/misja-czytania/ (gałąź `gh-pages`). Aktualizacja po zmianach w `web/`: podnieś `WERSJA` w `sw.js`, commit, potem:
+
+```bash
+git push origin $(git subtree split --prefix web):refs/heads/gh-pages --force
+```
+
 Czego nie ma względem Maca: widżetu, powiadomień i automatycznej synchronizacji.
