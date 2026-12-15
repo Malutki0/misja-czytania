@@ -107,7 +107,7 @@ function kartaMisji(b) {
   return `<section class="karta stos" style="gap:18px">${glowa}
     <div class="dzis">${kolo(x.cel > 0 && !x.przedStartem ? dzis / x.cel : 0, srodek)}<div class="stos ciasny">${obok}</div></div>
     <div class="stos ciasny"><div class="rzad miedzy maly"><span>Strona ${strona} z ${b.totalPages}</span><span class="gruby liczby">${Math.trunc(m.postep(b) * 100)}%</span></div>${pasek(m.postep(b), "Postęp książki")}${czas ? `<p class="maly szary">Do końca około ${czas} czytania</p>` : ""}</div>
-    <form class="wpis" data-f="strona" data-id="${h(b.id)}">${pole("Jestem na stronie", "n", "", `${cyfry} placeholder="${strona}" required`)}<button class="p glowny">Zapisz</button></form>
+    <form class="wpis" data-f="strona" data-id="${h(b.id)}">${pole("Jestem na stronie", "n", "", `${cyfry} placeholder="Jestem na stronie ${strona}" required`)}<button class="p glowny">Zapisz</button></form>
     <div class="szybkie">${[5, 10, 20].map((n) => `<button class="p" data-a="plus" data-n="${n}" aria-label="Dodaj ${n} stron">+${n}</button>`).join("")}</div>
     ${m.d.timerStart == null ? `<button class="p szeroki" data-a="stoper">Włącz stoper</button>` : ""}</section>`;
 }
@@ -132,7 +132,7 @@ function lancuch() {
 function dzis() {
   const b = m.aktywna, s = m.seria(), c = m.cytatDnia, social = m.d.social[m.dzis] ?? 0, tempo = m.tempo ?? 30;
   const data = Dzien.ladnie(m.dzis, { weekday: "long", day: "numeric", month: "long" });
-  const gora = `<header class="rzad miedzy"><h1>${data[0].toUpperCase() + data.slice(1)}</h1><span class="seria rzad ${s.dni ? "jest" : ""}" style="gap:5px">${ik("ogien")}<span>${dni(s.dni)}</span></span></header>`;
+  const gora = `<header class="gora"><h1>${data[0].toUpperCase() + data.slice(1)}</h1><span class="seria rzad ${s.dni ? "jest" : ""}" style="gap:5px">${ik("ogien")}<span>${dni(s.dni)}</span></span></header>`;
   const instalacja = iOS && !zainstalowana() ? `<section class="karta stos"><h2>Najpierw dodaj aplikację do telefonu</h2>
     <p>W Safari stuknij Udostępnij, a potem „Do ekranu początkowego”. Otwórz Misję Czytaj z nowej ikony i dopiero tam dodaj książki.</p>
     <p class="maly szary">Ikona ma osobną pamięć. To, co wpiszesz tutaj w Safari, nie przejdzie do niej samo.</p></section>` : "";
@@ -210,15 +210,14 @@ function statystyki() {
 function ustawienia() {
   const s = m.d.settings, wybrany = KOLORY.find((k) => k[0] === s.accent) ?? KOLORY[0], ciemne = ["dark", "night"].includes(document.documentElement.dataset.motyw);
   return `<h1>Ustawienia</h1>
-    <section class="karta stos"><h2>Wygląd</h2><label>Motyw<select data-z="motyw">${opcje([["system", "Jak system"], ["light", "Jasny"], ["sepia", "Sepia"], ["dark", "Ciemny"], ["night", "Nocny"]], s.theme)}</select></label>
-      ${wlacznik("auto-noc", "Nocny sam od 21:00 do 6:00", s.autoNight === true)}<p>Kolor: ${wybrany[1]}</p><div class="kolory">${KOLORY.map((k) => `<button data-a="kolor" data-k="${k[0]}" aria-label="${k[1]}" aria-pressed="${k === wybrany}"><i style="background:${k[ciemne ? 3 : 2]}"></i></button>`).join("")}</div></section>
-    <section class="karta stos"><h2>Cele</h2><label>Po czym czytasz?<input data-u="habitCue" value="${h(s.habitCue)}" placeholder="np. kolacji"></label>
-      <label>Książek w tym roku<input data-u="yearGoal" ${cyfry} value="${h(s.yearGoal)}"></label>
-      <label>Cel w sobotę i niedzielę<select data-z="weekend">${opcje([[50, "Połowa"], [100, "Taki sam"], [150, "Półtora raza większy"], [200, "Dwa razy większy"]], s.weekendPercent ?? 100)}</select></label>
-      <p class="maly szary">Jeden opuszczony dzień w tygodniu nie przerywa serii. Dzień wolny ustawisz, stukając w kratkę łańcucha.</p></section>
-    <section class="karta stos"><h2>Kopia danych</h2><p>Wszystko jest zapisane tylko na tym telefonie. Co jakiś czas zapisz kopię w Plikach.</p>
-      <button class="p glowny" data-a="kopia">Zapisz kopię</button><button class="p" data-a="wczytaj-kopie">Wczytaj kopię</button>
-      <p class="maly szary">Ten sam plik działa na Macu. Na iCloud Drive jest w folderze „Misja czytania” jako dane.json. Okładki i zdjęcia nie są w kopii.</p></section>`;
+    <section class="grupa"><h2>Wygląd</h2><div class="wiersze"><label>Motyw<select data-z="motyw">${opcje([["system", "Jak system"], ["light", "Jasny"], ["sepia", "Sepia"], ["dark", "Ciemny"], ["night", "Nocny"]], s.theme)}</select></label>
+      ${wlacznik("auto-noc", "Nocny sam od 21:00 do 6:00", s.autoNight === true)}<div class="kolory" role="group" aria-label="Kolor: ${wybrany[1]}">${KOLORY.map((k) => `<button data-a="kolor" data-k="${k[0]}" aria-label="${k[1]}" aria-pressed="${k === wybrany}"><i style="background:${k[ciemne ? 3 : 2]}"></i></button>`).join("")}</div></div></section>
+    <section class="grupa"><h2>Cele</h2><div class="wiersze"><label>Czytam po<input data-u="habitCue" value="${h(s.habitCue)}" placeholder="np. kolacji"></label>
+      <label>Książek w roku<input data-u="yearGoal" ${cyfry} value="${h(s.yearGoal)}"></label>
+      <label>Sobota i niedziela<select data-z="weekend">${opcje([[50, "Połowa celu"], [100, "Taki sam cel"], [150, "Półtora raza"], [200, "Dwa razy więcej"]], s.weekendPercent ?? 100)}</select></label>
+      </div><p class="stopka">Jeden opuszczony dzień w tygodniu nie przerywa serii. Dzień wolny ustawisz, stukając w kratkę łańcucha.</p></section>
+    <section class="grupa"><h2>Kopia danych</h2><div class="wiersze"><button class="p glowny" data-a="kopia">Zapisz kopię</button><button class="p" data-a="wczytaj-kopie">Wczytaj kopię</button></div>
+      <p class="stopka">Wszystko jest zapisane tylko na tym telefonie. Ten sam plik działa na Macu, na iCloud Drive jest w folderze „Misja czytania” jako dane.json. Okładki nie są w kopii.</p></section>`;
 }
 
 // Rysowanie
@@ -432,4 +431,5 @@ addEventListener("storage", (e) => { if (e.key === KLUCZ) { m.d = wczytaj(); if 
 
 rysuj();
 if (popup) powiedz(popup);
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+// Na podglądzie lokalnym bez pamięci podręcznej, żeby każdą zmianę było widać od razu.
+if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("sw.js").catch(() => {});

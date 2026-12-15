@@ -1,5 +1,5 @@
 // Po każdej zmianie plików podnieś numer. Telefon pobierze nową wersję i włączy ją przy następnym otwarciu.
-const WERSJA = "misja-1";
+const WERSJA = "misja-2";
 const PLIKI = ["./", "styl.css", "aplikacja.js", "logika.js", "isbn.js", "manifest.webmanifest", "ikony/ikona.svg", "ikony/ikona-180.png", "ikony/ikona-192.png"];
 
 self.addEventListener("install", (e) => {
