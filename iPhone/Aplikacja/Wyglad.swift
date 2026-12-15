@@ -38,6 +38,18 @@ enum Theme {
         accent = s.accent
         night = isNight(s)
         sepia = s.theme == "sepia" && !night
+        // Menu, kalendarze i pasek kart w iOS biorą kolor i tryb z okna, nie ze SwiftUI.
+        // Bez tego po zmianie koloru część elementów zostawała w starym.
+        let kolor = UIColor(accents.first { $0.id == accent }?.color ?? accents[0].color)
+        let styl: UIUserInterfaceStyle = scheme(s) == .dark ? .dark : scheme(s) == .light ? .light : .unspecified
+        DispatchQueue.main.async {
+            for scena in UIApplication.shared.connectedScenes {
+                for okno in (scena as? UIWindowScene)?.windows ?? [] {
+                    okno.tintColor = kolor
+                    okno.overrideUserInterfaceStyle = styl
+                }
+            }
+        }
     }
 
     static func scheme(_ s: Settings) -> ColorScheme? {
