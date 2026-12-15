@@ -262,9 +262,18 @@ struct DzisEkran: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.akcent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
-                ForEach(Day.shortNames, id: \.self) { Text($0).font(.caption.weight(.semibold)).foregroundStyle(Color.drugi) }
-                ForEach(dni, id: \.self) { kratka($0) }
+            // Zwykła siatka zamiast leniwej: leniwa źle liczyła wysokość i tekst pod nią nachodził na kratki.
+            Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+                GridRow {
+                    ForEach(Day.shortNames, id: \.self) {
+                        Text($0).font(.caption.weight(.semibold)).foregroundStyle(Color.drugi).frame(maxWidth: .infinity)
+                    }
+                }
+                ForEach(0..<5, id: \.self) { t in
+                    GridRow {
+                        ForEach(dni[(t * 7)..<(t * 7 + 7)], id: \.self) { kratka($0).frame(maxWidth: .infinity) }
+                    }
+                }
             }
             Group {
                 if let po = store.settings.habitCue, !po.isEmpty {
@@ -405,7 +414,7 @@ struct Pierscien<Srodek: View>: View {
             Circle().stroke(Color.pusta, lineWidth: 11)
             Circle()
                 .trim(from: 0, to: min(1, wartosc))
-                .stroke(wartosc >= 1 ? Color.sukces : Color.akcent, style: StrokeStyle(lineWidth: 11, lineCap: .round))
+                .stroke(wartosc >= 1 ? AnyShapeStyle(Color.sukces) : AnyShapeStyle(.tint), style: StrokeStyle(lineWidth: 11, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(.spring(duration: 0.6), value: wartosc)
             srodek

@@ -17,7 +17,7 @@ struct MisjaCzytajApp: App {
             Glowny()
                 .environmentObject(store)
                 .preferredColorScheme(Theme.scheme(store.settings))
-                .tint(.akcent)
+                .tint(Theme.accents.first { $0.id == store.settings.accent }?.color ?? Color.akcent)
         }
         .onChange(of: phase) { _, p in
             guard p == .active else { return }

@@ -99,7 +99,7 @@ struct GlownyStyl: ButtonStyle {
                 .frame(maxWidth: szeroki ? .infinity : nil, minHeight: 50)
                 .padding(.horizontal, 18)
                 .foregroundStyle(schemat == .dark ? Color.black.opacity(0.85) : .white)
-                .background(Color.akcent.opacity(aktywny ? 1 : 0.4), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(.tint.opacity(aktywny ? 1 : 0.4), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .scaleEffect(c.isPressed ? 0.97 : 1)
                 .animation(.easeOut(duration: 0.15), value: c.isPressed)
         }
@@ -134,7 +134,7 @@ struct Pasek: View {
         GeometryReader { g in
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.pusta)
-                Capsule().fill(wartosc >= 1 ? Color.sukces : Color.akcent)
+                Capsule().fill(wartosc >= 1 ? AnyShapeStyle(Color.sukces) : AnyShapeStyle(.tint))
                     .frame(width: g.size.width * min(1, max(0, wartosc)))
             }
         }
@@ -151,10 +151,10 @@ struct Okladka: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.akcent.opacity(0.16))
+            RoundedRectangle(cornerRadius: 6, style: .continuous).fill(.tint.opacity(0.16))
             Text(book.title)
                 .font(.system(size: szerokosc * 0.13, weight: .bold, design: .serif))
-                .foregroundStyle(Color.akcent)
+                .foregroundStyle(.tint)
                 .multilineTextAlignment(.center)
                 .padding(szerokosc * 0.09)
             if let img = store.coverImage(book) {

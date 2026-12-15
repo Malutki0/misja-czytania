@@ -24,7 +24,7 @@
 		01CB68A9D1EF5DFC50C25459 /* Kopie.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Kopie.swift; sourceTree = "<group>"; };
 		26881F195E9BA1A78C274550 /* Aplikacja.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aplikacja.swift; sourceTree = "<group>"; };
 		39156B2736BD9136F6042A8E /* Statystyki.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Statystyki.swift; sourceTree = "<group>"; };
-		522304292DBEAA20088CEA4D /* MisjaCzytaj.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MisjaCzytaj.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		522304292DBEAA20088CEA4D /* Misja Czytaj.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Misja Czytaj.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		527729D73E7305A42E27B8BF /* Dzis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dzis.swift; sourceTree = "<group>"; };
 		5C6AC652EDEFA7205FDA6BA0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		628C8C2B420752A85BD18F02 /* Ustawienia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ustawienia.swift; sourceTree = "<group>"; };
@@ -76,7 +76,7 @@
 		EB2BFC8469EB656BE7A6E179 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				522304292DBEAA20088CEA4D /* MisjaCzytaj.app */,
+				522304292DBEAA20088CEA4D /* Misja Czytaj.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -99,7 +99,7 @@
 			packageProductDependencies = (
 			);
 			productName = MisjaCzytaj;
-			productReference = 522304292DBEAA20088CEA4D /* MisjaCzytaj.app */;
+			productReference = 522304292DBEAA20088CEA4D /* Misja Czytaj.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -231,6 +231,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = PJ6A7KG7M7;
 				INFOPLIST_FILE = Aplikacja/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Misja Czytaj";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -250,6 +251,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = PJ6A7KG7M7;
 				INFOPLIST_FILE = Aplikacja/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Misja Czytaj";
 				LD_RUNPATH_SEARCH_PATHS = (

@@ -59,6 +59,7 @@ struct UstawieniaEkran: View {
                         Text("Ciemny").tag("dark")
                         Text("Nocny").tag("night")
                     }
+                    .id("\(store.settings.accent)-Motyw")
                     Toggle("Nocny sam od 21:00 do 6:00", isOn: Binding(get: { store.settings.autoNight == true }, set: { v in
                         store.settings.autoNight = v ? true : nil
                         store.save()
@@ -97,6 +98,7 @@ struct UstawieniaEkran: View {
                         Text("Półtora raza").tag(150)
                         Text("Dwa razy więcej").tag(200)
                     }
+                    .id("\(store.settings.accent)-Sobot")
                     Toggle("Wibracja po misji", isOn: ustaw(\.sound))
                 } header: { Text("Cele") } footer: {
                     Text("Jeden opuszczony dzień w tygodniu nie przerywa serii. Dzień wolny ustawisz, stukając w kratkę łańcucha.")
