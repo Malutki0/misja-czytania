@@ -148,9 +148,8 @@ struct SzczegolyKsiazki: View {
                         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 12, trailing: 16))
                         .listRowSeparator(.hidden)
                 }
-                Picker("Status", selection: Binding(get: { b.status }, set: { store.setStatus(b, $0) })) {
-                    ForEach(BookStatus.allCases, id: \.self) { Text($0.label).tag($0) }
-                }
+                Wybor("Status", wartosc: Binding(get: { b.status }, set: { store.setStatus(b, $0) }),
+                      opcje: BookStatus.allCases.map { ($0.label, $0) })
             }
 
             Section("Ocena") {
@@ -303,9 +302,7 @@ struct FormularzKsiazki: View {
                         TextField("0", text: $odStrony).keyboardType(.numberPad).multilineTextAlignment(.trailing)
                     }
                     Stepper("Dni na misję: \(dni)", value: $dni, in: 1...365)
-                    Picker("Status", selection: $status) {
-                        ForEach(BookStatus.allCases, id: \.self) { Text($0.label).tag($0) }
-                    }
+                    Wybor("Status", wartosc: $status, opcje: BookStatus.allCases.map { ($0.label, $0) })
                     DatePicker("Początek misji", selection: $start, displayedComponents: .date)
                 }
                 if let s = Int(strony), s > 0, dni > 0 {

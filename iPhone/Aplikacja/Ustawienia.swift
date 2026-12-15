@@ -48,18 +48,11 @@ struct UstawieniaEkran: View {
                 }
 
                 Section("Wygląd") {
-                    Picker("Motyw", selection: Binding(get: { store.settings.theme }, set: { v in
+                    Wybor("Motyw", wartosc: Binding(get: { store.settings.theme }, set: { v in
                         store.settings.theme = v
                         if v != "night" { store.settings.autoNight = nil }
                         store.save()
-                    })) {
-                        Text("Jak system").tag("system")
-                        Text("Jasny").tag("light")
-                        Text("Sepia").tag("sepia")
-                        Text("Ciemny").tag("dark")
-                        Text("Nocny").tag("night")
-                    }
-                    .id("\(store.settings.accent)-Motyw")
+                    }), opcje: [("Jak system", "system"), ("Jasny", "light"), ("Sepia", "sepia"), ("Ciemny", "dark"), ("Nocny", "night")])
                     Toggle("Nocny sam od 21:00 do 6:00", isOn: Binding(get: { store.settings.autoNight == true }, set: { v in
                         store.settings.autoNight = v ? true : nil
                         store.save()
@@ -92,13 +85,8 @@ struct UstawieniaEkran: View {
                         .multilineTextAlignment(.trailing)
                     }
                     Stepper("Książek w roku: \(store.settings.yearGoal)", value: ustaw(\.yearGoal), in: 1...365)
-                    Picker("Sobota i niedziela", selection: Binding(get: { store.settings.weekendPercent ?? 100 }, set: { store.setWeekendPercent($0) })) {
-                        Text("Połowa celu").tag(50)
-                        Text("Taki sam cel").tag(100)
-                        Text("Półtora raza").tag(150)
-                        Text("Dwa razy więcej").tag(200)
-                    }
-                    .id("\(store.settings.accent)-Sobot")
+                    Wybor("Sobota i niedziela", wartosc: Binding(get: { store.settings.weekendPercent ?? 100 }, set: { store.setWeekendPercent($0) }),
+                          opcje: [("Połowa celu", 50), ("Taki sam cel", 100), ("Półtora raza", 150), ("Dwa razy więcej", 200)])
                     Toggle("Wibracja po misji", isOn: ustaw(\.sound))
                 } header: { Text("Cele") } footer: {
                     Text("Jeden opuszczony dzień w tygodniu nie przerywa serii. Dzień wolny ustawisz, stukając w kratkę łańcucha.")

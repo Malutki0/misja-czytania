@@ -225,3 +225,40 @@ enum Odmiana {
         return (2...4).contains(d) && !(12...14).contains(s) ? b : c
     }
 }
+
+/// Wiersz z wyborem jednej opcji z listy. Zamiast systemowego Pickera, bo na nowszym iOS
+/// jego napis nie zmieniał koloru razem z aplikacją.
+struct Wybor<Wartosc: Hashable>: View {
+    @EnvironmentObject var store: Store
+    let tytul: String
+    @Binding var wartosc: Wartosc
+    let opcje: [(String, Wartosc)]
+
+    init(_ tytul: String, wartosc: Binding<Wartosc>, opcje: [(String, Wartosc)]) {
+        self.tytul = tytul
+        self._wartosc = wartosc
+        self.opcje = opcje
+    }
+
+    var body: some View {
+        let kolor = Theme.accents.first { $0.id == store.settings.accent }?.color ?? Color.akcent
+        HStack {
+            Text(tytul)
+            Spacer()
+            Menu {
+                ForEach(opcje, id: \.1) { o in
+                    Button { wartosc = o.1 } label: {
+                        if o.1 == wartosc { Label(o.0, systemImage: "checkmark") } else { Text(o.0) }
+                    }
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    Text(opcje.first { $0.1 == wartosc }?.0 ?? "")
+                    Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.semibold))
+                }
+                .foregroundStyle(kolor)
+            }
+        }
+    }
+}
+
