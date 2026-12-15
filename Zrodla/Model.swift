@@ -1,5 +1,11 @@
 import SwiftUI
+#if canImport(AppKit)
 import AppKit
+typealias PlatformImage = NSImage
+#else
+import UIKit
+typealias PlatformImage = UIImage
+#endif
 
 // MARK: - Typy
 
@@ -226,15 +232,21 @@ final class Store: ObservableObject {
     let backupsFolder: URL
     var file: URL { folder.appendingPathComponent("dane.json") }
     var coversFolder: URL { folder.appendingPathComponent("okladki", isDirectory: true) }
-    private var coverCache: [String: NSImage] = [:]
+    private var coverCache: [String: PlatformImage] = [:]
     private var placeholder: URL { folder.appendingPathComponent(".dane.json.icloud") }
     private var undoStack: [Data] = []
 
     init(folder custom: URL? = nil) {
+        #if os(macOS)
         let icloud = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs", isDirectory: true)
         let local = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Misja czytania", isDirectory: true)
+        #else
+        // Na iPhonie dane leżą w Dokumentach aplikacji, widocznych w Plikach jako „Misja Czytaj”.
+        let local = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let icloud = local.appendingPathComponent("brak-icloud", isDirectory: true)
+        #endif
         // Folder zachowuje dawną nazwę aplikacji, żeby istniejące dane dalej się wczytywały.
         if let custom {
             folder = custom
@@ -297,7 +309,9 @@ final class Store: ObservableObject {
     func startFresh() {
         loadError = nil
         dataMissing = false
+        #if os(macOS)
         books = Store.seed
+        #endif
         save()
     }
 
@@ -816,10 +830,10 @@ final class Store: ObservableObject {
         return saveCover(data: data, ext: url.pathExtension.isEmpty ? "jpg" : url.pathExtension.lowercased())
     }
 
-    func coverImage(_ b: Book) -> NSImage? {
+    func coverImage(_ b: Book) -> PlatformImage? {
         guard let c = b.cover else { return nil }
         if let img = coverCache[c] { return img }
-        let img = NSImage(contentsOf: coversFolder.appendingPathComponent(c))
+        let img = PlatformImage(contentsOfFile: coversFolder.appendingPathComponent(c).path)
         coverCache[c] = img
         return img
     }
