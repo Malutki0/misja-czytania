@@ -37,4 +37,5 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: PJ6A7KG7M7
         INFOPLIST_KEY_CFBundleDisplayName: Misja Czytaj
